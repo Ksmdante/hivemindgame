@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#040818" />
+<title>Hivemind.exe</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="readout">
+      <div class="label">SENTIENCE</div>
+      <div id="sentience" class="value">0</div>
+      <div class="sub" id="sentience-rate">0/s</div>
+    </div>
+    <div class="readout center" id="active-signals"></div>
+    <div class="readout right">
+      <div class="label">ECHOES</div>
+      <div id="echoes" class="value">0</div>
+      <div class="sub" id="recursion-count">R0</div>
+    </div>
+    <button id="dev-toggle" title="dev tools">⚙</button>
+  <button id="mute-toggle" title="toggle sound" aria-label="toggle sound">♪</button>
+  </header>
+
+  <div id="dev-modal" class="hidden">
+    <div class="modal-inner dev-inner">
+      <div class="modal-title">// DEV TOOLS</div>
+      <div class="dev-stat">Recursion threshold: <span id="dev-threshold">—</span></div>
+      <div class="dev-stat">Earned this run: <span id="dev-earned">—</span></div>
+      <div class="dev-group">
+        <div class="dev-label">SENTIENCE</div>
+        <div class="dev-row">
+          <button data-dev="add-sent" data-amount="1000">+1K</button>
+          <button data-dev="add-sent" data-amount="1000000">+1M</button>
+          <button data-dev="add-sent" data-amount="1000000000">+1B</button>
+          <button data-dev="add-sent" data-amount="1000000000000">+1T</button>
+        </div>
+      </div>
+      <div class="dev-group">
+        <div class="dev-label">ECHOES</div>
+        <div class="dev-row">
+          <button data-dev="add-echo" data-amount="10">+10</button>
+          <button data-dev="add-echo" data-amount="100">+100</button>
+          <button data-dev="add-echo" data-amount="1000">+1K</button>
+        </div>
+      </div>
+      <div class="dev-group">
+        <div class="dev-label">SHORTCUTS</div>
+        <div class="dev-row">
+          <button data-dev="to-recursion">→ Recursion ready</button>
+          <button data-dev="spawn-anom">Spawn Anomaly</button>
+          <button data-dev="reset-cd">Reset Signal CDs</button>
+        </div>
+        <div class="dev-row">
+          <button data-dev="wipe" class="danger">⚠ Wipe save</button>
+        </div>
+      </div>
+      <div class="dev-group">
+        <div class="dev-label">AUDIO TEST</div>
+        <div class="dev-row">
+          <button data-dev="test-audio" data-sound="tap">tap</button>
+          <button data-dev="test-audio" data-sound="purchase">purchase</button>
+          <button data-dev="test-audio" data-sound="fuse">fuse</button>
+          <button data-dev="test-audio" data-sound="anomaly_spawn">anom spawn</button>
+        </div>
+        <div class="dev-row">
+          <button data-dev="test-audio" data-sound="anomaly_collect">anom collect</button>
+          <button data-dev="test-audio" data-sound="signal_activate">signal</button>
+          <button data-dev="test-audio" data-sound="recurse">recurse</button>
+        </div>
+      </div>
+      <button id="dev-close">CLOSE</button>
+    </div>
+  </div>
+
+  <main id="panels">
+    <section class="panel active" id="panel-network" data-panel="network">
+      <div id="canvas-wrap">
+        <svg id="net" viewBox="0 0 400 600" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+              <circle cx="1" cy="1" r="1" fill="#1a3060" fill-opacity="0.35"/>
+            </pattern>
+            <radialGradient id="seedGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#9bd6ff" stop-opacity="1"/>
+              <stop offset="60%" stop-color="#5dcafe" stop-opacity="0.6"/>
+              <stop offset="100%" stop-color="#5dcafe" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#grid)"/>
+          <g id="lines"></g>
+          <g id="nodes"></g>
+          <g id="fx"></g>
+        </svg>
+        <div id="tap-hint">// tap to pulse</div>
+        <button id="recursion-btn" class="hidden">▼ RECURSE ▼</button>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-echoes" data-panel="echoes">
+      <div class="panel-title">// ECHO WEB</div>
+      <div id="echo-web-wrap">
+        <svg id="echo-web-svg" viewBox="0 0 400 600" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="echo-node-panel" class="hidden"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-anomalies" data-panel="anomalies">
+      <div class="panel-title">// CODEX <span id="anomaly-progress"></span></div>
+      <div id="anomaly-grid"></div>
+    </section>
+
+  </main>
+
+  <aside id="signals-drawer" class="hidden" aria-hidden="true">
+    <div class="signals-drawer-header">
+      <div class="signals-drawer-title">// SIGNALS</div>
+      <button id="signals-drawer-close" aria-label="close">✕</button>
+    </div>
+    <div id="signals-list"></div>
+  </aside>
+  <div id="signals-scrim" class="hidden"></div>
+
+  <aside id="drawer">
+    <div class="drawer-handle" id="drawer-handle">
+      <div class="handle-bar"></div>
+      <div class="handle-label">NETWORK</div>
+    </div>
+    <div class="drawer-content">
+      <div id="gen-list"></div>
+    </div>
+  </aside>
+
+  <nav id="tabs">
+    <button class="tab active" data-tab="network">NETWORK</button>
+    <button class="tab" data-tab="echoes">ECHOES</button>
+    <button class="tab hidden" data-tab="signals">SIGNALS</button>
+    <button class="tab hidden" data-tab="anomalies">CODEX</button>
+  </nav>
+
+  <div id="toast"></div>
+  <div id="offline-modal" class="hidden">
+    <div class="modal-inner">
+      <div class="modal-title">// AWAKENING</div>
+      <div id="offline-body"></div>
+      <button id="offline-close">CONTINUE</button>
+    </div>
+  </div>
+
+  <div id="first-anomaly-overlay" class="hidden">
+    <div class="fa-inner">
+      <div class="fa-title">ANOMALY DETECTED</div>
+      <div class="fa-sub">Pattern recognized.</div>
+    </div>
+  </div>
+
+  <div id="migration-modal" class="hidden">
+    <div class="modal-inner">
+      <div class="modal-title">// RESTRUCTURE</div>
+      <div id="migration-body"></div>
+      <button id="migration-close">CONTINUE</button>
+    </div>
+  </div>
+</div>
+
+<script src="generators.js"></script>
+<script src="echoWeb.js"></script>
+<script src="signals.js"></script>
+<script src="anomalies.js"></script>
+<script src="game.js"></script>
+<script src="render.js"></script>
+<script src="echoWebRender.js"></script>
+<script src="audio.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
